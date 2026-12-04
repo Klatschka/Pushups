@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Push-ups">
+<title>Liegestütz-Challenge</title>
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--text:#1b1a18;--muted:#8a857d;--line:#e6e1d9;--good:#2f9e6b;--bad:#d9822b;--k:#b8893a;--t:#2a8f9a;--track:#ebe6de;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0f11;--card:#18181b;--text:#f3f1ec;--muted:#8d8a84;--line:#26262a;--good:#4cc790;--bad:#f0a04b;--k:#e0b25c;--t:#4fc3cf;--track:#26262a;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:480px;margin:0 auto;padding:22px 18px 40px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+.name{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%}
+.big{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:12px 0 4px}
+.big small{font-size:16px;color:var(--muted);font-weight:500;letter-spacing:0}
+.pct{font-size:20px;font-weight:600}
+.bar{position:relative;height:12px;border-radius:99px;background:var(--track);margin:14px 0 10px;overflow:visible}
+.fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.mark{position:absolute;top:-4px;width:2px;height:20px;background:var(--text);opacity:.55;border-radius:2px}
+.status{font-size:14px;font-weight:600}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 4px}
+.d{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 13px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.d.sel{border-color:var(--text);box-shadow:0 0 0 1px var(--text)}
+.d.today{color:var(--good)}
+.d.future{opacity:.45}
+.pips{display:flex;gap:3px;height:5px}.pips i{width:5px;height:5px;border-radius:50%;background:var(--line)}
+.entry{display:flex;align-items:center;gap:10px;margin-top:12px}
+.entry button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:14px;height:46px;min-width:46px;font:600 17px inherit;font-family:inherit;padding:0 12px}
+.entry button:active{transform:scale(.96)}
+.entry input{flex:1;min-width:0;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);text-align:center;font:700 22px inherit;font-family:inherit}
+.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:22px 2px 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Liegestütz-Challenge</h1>
+  <div class="sub" id="sub"></div>
+  <div id="cards"></div>
+  <div class="lbl" id="dlbl"></div>
+  <div class="days" id="days"></div>
+  <div id="entries"></div>
+</div>
+<script>
+var GOAL=1000,DAYS=31,KEY='pushups-2026-12';
+var P=[['k','Kajetan'],['t','Theo']];
+var data={k:{},t:{}};
+try{var s=localStorage.getItem(KEY);if(s)data=JSON.parse(s)}catch(e){}
+if(!data.k)data.k={};if(!data.t)data.t={};
+var now=new Date(),today=0;
+if(now.getFullYear()>2026||(now.getFullYear()==2026&&now.getMonth()>11))today=DAYS;
+else if(now.getFullYear()==2026&&now.getMonth()==11)today=now.getDate();
+var sel=Math.min(Math.max(today,1),DAYS);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function total(p){var n=0;for(var k in data[p])n+=data[p][k]||0;return n}
+function fmt(n){return n.toLocaleString('de-DE')}
+var target=Math.round(GOAL*today/DAYS);
+function render(){
+  document.getElementById('sub').textContent='Dezember 2026 · '+(today<1?'startet am 1. Dezember':'Tag '+Math.min(today,DAYS)+' von '+DAYS)+' · Ziel je '+fmt(GOAL);
+  var h='';
+  P.forEach(function(x){
+    var p=x[0],t=total(p),pc=Math.min(100,t/GOAL*100),diff=t-target;
+    var left=today<1?DAYS:Math.max(1,DAYS-today+1),rem=Math.max(0,GOAL-t),need=Math.ceil(rem/left);
+    var st=today<1?'Bereit zum Start':diff>=0?'+'+fmt(diff)+' voraus':'−'+fmt(-diff)+' im Defizit';
+    var cls=diff>=0?'good':'bad';
+    h+='<div class="card"><div class="row"><div class="name"><span class="dot" style="background:var(--'+p+')"></span>'+x[1]+'</div><div class="pct">'+pc.toFixed(1).replace('.',',')+' %</div></div>'+
+    '<div class="big">'+fmt(t)+' <small>/ '+fmt(GOAL)+'</small></div>'+
+    '<div class="bar"><div class="fill" style="width:'+pc+'%;background:var(--'+p+')"></div><div class="mark" style="left:calc('+(target/GOAL*100)+'% - 1px)"></div></div>'+
+    '<div class="status '+cls+'">'+st+'</div>'+
+    '<div class="hint">'+(rem===0?'Ziel erreicht – stark!':'Noch '+fmt(rem)+' · ca. '+need+' pro Tag nötig')+'</div></div>';
+  });
+  document.getElementById('cards').innerHTML=h;
+  var d='';
+  for(var i=1;i<=DAYS;i++){
+    var dt=new Date(2026,11,i).getDay(); // unused weekday
+    d+='<button class="d'+(i==sel?' sel':'')+(i==today?' today':'')+(i>today?' future':'')+'" onclick="pick('+i+')">'+i+'<span class="pips"><i style="'+(data.k[i]?'background:var(--k)':'')+'"></i><i style="'+(data.t[i]?'background:var(--t)':'')+'"></i></span></button>';
+  }
+  document.getElementById('days').innerHTML=d;
+  document.getElementById('dlbl').textContent=sel+'. Dezember eintragen';
+  var e='';
+  P.forEach(function(x){
+    var p=x[0],v=data[p][sel]||0;
+    e+='<div class="card" style="padding:14px 18px"><div class="name"><span class="dot" style="background:var(--'+p+')"></span>'+x[1]+'</div>'+
+    '<div class="entry"><button onclick="add(\''+p+'\',-5)">−5</button><input type="number" inputmode="numeric" min="0" value="'+v+'" onchange="setv(\''+p+'\',this.value)"><button onclick="add(\''+p+'\',5)">+5</button><button onclick="add(\''+p+'\',10)">+10</button></div></div>';
+  });
+  document.getElementById('entries').innerHTML=e;
+}
+function pick(i){sel=i;render()}
+function setv(p,v){v=Math.max(0,parseInt(v,10)||0);if(v)data[p][sel]=v;else delete data[p][sel];save();render()}
+function add(p,n){setv(p,(data[p][sel]||0)+n)}
+render();
+</script>
+</body>
+</html>
